@@ -1,0 +1,57 @@
+services:
+  neo4j:
+    image: neo4j:5-community            # multi-arch; arm64 on Apple Silicon
+    container_name: sge-neo4j
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-please-change-me}
+      NEO4J_PLUGINS: '["graph-data-science"]'      # auto-installs GDS
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP:-2G}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE:-2G}
+      NEO4J_dbms_security_procedures_unrestricted: gds.*
+    ports:
+      - "7474:7474"      # Neo4j Browser
+      - "7687:7687"      # Bolt
+    volumes:
+      - ./data/neo4j/data:/data
+      - ./data/neo4j/logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./api
+    container_name: sge-api
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-please-change-me}
+    ports:
+      - "8000:8000"
+    depends_on:
+      neo4j:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    container_name: sge-web
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+  # On demand:  docker compose run --rm loader data/sample.edges
+  loader:
+    build: ./loader
+    container_name: sge-loader
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: ${NEO4J_USER:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-please-change-me}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    profiles: ["manual"]

@@ -1,0 +1,14 @@
+# large datasets + the Neo4j store (the small sample.edges IS committed)
+data/neo4j/
+data/twitter_combined.txt
+data/*.gz
+data/*.csv
+
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.DS_Store
