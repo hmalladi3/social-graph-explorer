@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Social Graph Explorer</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="sidebar">
+      <h1>Social Graph Explorer</h1>
+
+      <section>
+        <label>Ego network</label>
+        <div class="row">
+          <input id="u" placeholder="node id (e.g. 12345)" value="" />
+          <button id="load">Load</button>
+        </div>
+        <div id="status" class="muted"></div>
+        <div id="truncated" class="banner">view capped — showing a subset</div>
+      </section>
+
+      <section>
+        <label>Shortest path</label>
+        <div class="row"><input id="pathA" placeholder="from" /><input id="pathB" placeholder="to" /></div>
+        <button id="pathBtn">Find path</button>
+        <div id="pathResult" class="muted"></div>
+      </section>
+
+      <section>
+        <label>Central private accounts</label>
+        <button id="ranksBtn">Load ranking</button>
+        <ul id="rankings"></ul>
+      </section>
+
+      <section>
+        <button id="recomputeBtn">Recompute metrics</button>
+        <div class="muted">runs PageRank / communities</div>
+      </section>
+    </div>
+    <div id="graph"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
